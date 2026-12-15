@@ -1,5 +1,5 @@
 #!/bin/sh
-# Interestingness test for the injected bug (inject-bug.patch).
+# Interestingness test for the injected bug (whoops.patch).
 # A whole program (LLVM IR with its own main) is interesting when, after
 # instrumentation with the BUGGY plugin, running it reports a violated fact
 # about an llvm.add, while the same program instrumented with the CORRECT
