@@ -7,8 +7,8 @@ struct IntReprState;
 
 struct FloatFormat {
   const char *name;
-  unsigned significandBits;
-  unsigned exponentBits;
+  unsigned mantissaSize;
+  unsigned exponentSize;
 
   bool can_represent(const IntReprState &state) const;
 };

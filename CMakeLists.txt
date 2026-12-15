@@ -103,6 +103,7 @@ add_llvm_library(ZeroAnalysis MODULE PARTIAL_SOURCES_INTENDED
   FloatFormats.cpp
   ZeroAnalysis.cpp
   Annotate.cpp
+  Instrument.cpp
   Plugin.cpp
   PLUGIN_TOOL mlir-opt
 )

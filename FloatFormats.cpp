@@ -12,15 +12,15 @@ bool FloatFormat::can_represent(const IntReprState &state) const {
     return true;
   if (state.lowestOne == -1 || state.highestOne < state.lowestOne)
     return false;
-  if (significandBits == 0 || exponentBits > 31)
+  if (mantissaSize == 0 || exponentSize > 31)
     return false;
 
-  if (exponentBits == 0)
-    return static_cast<unsigned>(state.highestOne) < significandBits;
+  if (exponentSize == 0)
+    return static_cast<unsigned>(state.highestOne) < mantissaSize;
 
   auto span = static_cast<unsigned>(state.highestOne - state.lowestOne + 1);
-  auto maxExponent = (1u << (exponentBits - 1)) - 1;
-  return span <= significandBits &&
+  auto maxExponent = (1u << (exponentSize - 1)) - 1;
+  return span <= mantissaSize &&
          static_cast<unsigned>(state.highestOne) <= maxExponent;
 }
 

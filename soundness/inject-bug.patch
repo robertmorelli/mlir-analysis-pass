@@ -1,0 +1,12 @@
+--- a/ZeroAnalysis.cpp
++++ b/ZeroAnalysis.cpp
+@@ -52,8 +52,7 @@
+     return lhs;
+ 
+   auto low = std::min(lhs.lpo(), rhs.lpo());
+-  auto high = std::max(lhs.hpo(width), rhs.hpo(width)) + 1;
+-  high = std::min(width - 1, high);
++  auto high = std::max(lhs.hpo(width), rhs.hpo(width));
+   return IntReprState(Kind::Top, low, high);
+ }
+ 

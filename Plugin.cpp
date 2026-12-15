@@ -5,6 +5,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "Annotate.h"
+#include "Instrument.h"
 #include "ZeroAnalysis.h"
 
 #include "mlir/Analysis/DataFlow/ConstantPropagationAnalysis.h"
@@ -25,6 +26,14 @@ namespace {
 struct ZeroAnalysisPass
     : PassWrapper<ZeroAnalysisPass, OperationPass<ModuleOp>> {
   MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID(ZeroAnalysisPass)
+
+  ZeroAnalysisPass() = default;
+  ZeroAnalysisPass(const ZeroAnalysisPass &other) : PassWrapper(other) {}
+
+  Option<bool> instrument{
+      *this, "instrument",
+      llvm::cl::desc("Insert a runtime check of every proved fact"),
+      llvm::cl::init(false)};
 
   StringRef getArgument() const final { return "zero-analysis"; }
 
@@ -68,6 +77,16 @@ struct ZeroAnalysisPass
 
     // stderr, so that mlir-opt's stdout stays the unmodified IR and the two can
     // be redirected independently.
+    if (instrument) {
+      zero::instrument(getOperation(), [&](Value value) {
+        const auto *lattice = solver.lookupState<zero::ZeroLattice>(value);
+        if (!lattice)
+          return zero::IntReprState::bottom();
+        return lattice->getValue();
+      });
+      return;
+    }
+
     zero::printAnnotated(getOperation(), describe, llvm::errs());
 
     // This pass only reads.
