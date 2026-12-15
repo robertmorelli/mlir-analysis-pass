@@ -1,51 +1,29 @@
 ; ModuleID = '<stdin>'
-source_filename = "/private/tmp/claude-501/s/909479026101/scratchpad/in1.c"
+source_filename = "/private/tmp/claude-501/s/909479026101/scratchpad/in1b.c"
 target datalayout = "e-m:o-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-n32:64-S128-Fn32"
 target triple = "arm64-apple-macosx27.0.0"
 
 ; Function Attrs: noinline nounwind ssp uwtable(sync)
-define i32 @checksum(ptr noundef %buf, i32 noundef %n) #0 {
+define i32 @checksum(i32 noundef %a, i32 noundef %b, i32 noundef %c) #0 {
 entry:
-  br label %for.cond
-
-for.cond:                                         ; preds = %for.inc, %entry
-  %acc.0 = phi i32 [ 0, %entry ], [ %acc.1, %for.inc ]
-  %i.0 = phi i32 [ 0, %entry ], [ %inc, %for.inc ]
-  %cmp = icmp slt i32 %i.0, %n
-  br i1 %cmp, label %for.body, label %for.end
-
-for.body:                                         ; preds = %for.cond
-  %idxprom = sext i32 %i.0 to i64
-  %arrayidx = getelementptr inbounds i8, ptr %buf, i64 %idxprom
-  %0 = load i8, ptr %arrayidx, align 1
-  %conv = zext i8 %0 to i32
-  %shl = shl i32 %conv, 8
+  %shl = shl i32 %a, 8
   %and = and i32 %shl, 255
-  %mul = mul i32 %acc.0, 31
-  %idxprom1 = sext i32 %i.0 to i64
-  %arrayidx2 = getelementptr inbounds i8, ptr %buf, i64 %idxprom1
-  %1 = load i8, ptr %arrayidx2, align 1
-  %conv3 = zext i8 %1 to i32
-  %add = add i32 %mul, %conv3
-  %add4 = add i32 %add, %and
-  %cmp5 = icmp ugt i32 %add4, 1000
-  br i1 %cmp5, label %if.then, label %if.end
+  %mul = mul i32 %a, 31
+  %add = add i32 %mul, %b
+  %add1 = add i32 %add, %and
+  %cmp = icmp ugt i32 %add1, 1000
+  br i1 %cmp, label %if.then, label %if.end
 
-if.then:                                          ; preds = %for.body
-  %shr = lshr i32 %add4, 3
-  %xor = xor i32 %add4, %shr
+if.then:                                          ; preds = %entry
+  %shr = lshr i32 %add1, 3
+  %xor = xor i32 %add1, %shr
   br label %if.end
 
-if.end:                                           ; preds = %if.then, %for.body
-  %acc.1 = phi i32 [ %xor, %if.then ], [ %add4, %for.body ]
-  br label %for.inc
-
-for.inc:                                          ; preds = %if.end
-  %inc = add nsw i32 %i.0, 1
-  br label %for.cond, !llvm.loop !5
-
-for.end:                                          ; preds = %for.cond
-  ret i32 %acc.0
+if.end:                                           ; preds = %if.then, %entry
+  %acc.0 = phi i32 [ %xor, %if.then ], [ %add1, %entry ]
+  %or = or i32 %c, 7
+  %add2 = add i32 %acc.0, %or
+  ret i32 %add2
 }
 
 ; Function Attrs: noinline nounwind ssp uwtable(sync)
@@ -78,5 +56,3 @@ attributes #0 = { noinline nounwind ssp uwtable(sync) "frame-pointer"="non-leaf-
 !2 = !{i32 7, !"uwtable", i32 1}
 !3 = !{i32 7, !"frame-pointer", i32 4}
 !4 = !{!"Homebrew clang version 23.1.4"}
-!5 = distinct !{!5, !6}
-!6 = !{!"llvm.loop.mustprogress"}
